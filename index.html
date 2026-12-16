@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>BandFlow Pro — Animated Resistance Band Trainer</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --card: rgba(15, 23, 42, 0.82);
+      --card-2: rgba(24, 34, 58, 0.78);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.12), transparent 40%),
+        linear-gradient(180deg, #060a14 0%, #03050a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px 10px 24px;
+    }
+
+    .phone-app {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(11, 17, 30, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 36px;
+      padding: 16px 15px 14px;
+      backdrop-filter: blur(24px);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top App Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      display: grid;
+      place-items: center;
+      color: #03111c;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-pill.active {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    /* Segmented Exercise Switcher */
+    .workout-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.38);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .ex-pill {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .ex-pill .num {
+      font-size: 0.63rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.8;
+    }
+
+    .ex-pill .lbl {
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ex-pill.active {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.1));
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .ex-pill.done .num::after {
+      content: " ✓";
+      color: var(--emerald);
+    }
+
+    /* Animation Stage Card */
+    .stage-card {
+      position: relative;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.12), transparent 55%),
+        linear-gradient(180deg, #0b1426 0%, #070c17 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 12px 12px 10px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .stage-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .muscle-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .muscle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .tension-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .tension-track {
+      width: 56px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .tension-fill {
+      height: 100%;
+      width: 20%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #34d399, #f59e0b, #fb7185);
+      transition: width 0.05s linear;
+    }
+
+    svg#athleteStage {
+      width: 100%;
+      height: 270px;
+      display: block;
+    }
+
+    /* Live Phase & Rep Overlay Strip */
+    .tempo-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-top: 4px;
+    }
+
+    .phase-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .phase-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--emerald);
+      letter-spacing: 0.01em;
+    }
+
+    .phase-bar-bg {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .phase-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+    }
+
+    .rep-counter-box {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rep-big {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .rep-sub {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Transport Controls */
+    .transport-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 15px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-play {
+      flex: 1.3;
+      background: linear-gradient(135deg, #38bdf8 0%, #34d399 100%);
+      color: #04131f;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+    }
+
+    /* Set Tracker + Rest Timer */
+    .sets-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .set-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .set-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .set-dot.done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #03150e;
+    }
+
+    .rest-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick Cue & Form Checklist */
+    .cue-card {
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cue-head h2 {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .cue-text {
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: #cbd5e1;
+    }
+
+    .checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .check-chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #e0f2fe;
+    }
+
+    .tip-banner {
+      font-size: 0.74rem;
+      line-height: 1.4;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fef3c7;
+    }
+
+    /* Bottom App Tab Bar */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* Overview View */
+    .overview-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .overview-panel.active { display: flex; }
+    .player-panel.hidden { display: none; }
+
+    .overview-card {
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .overview-card h3 { font-size: 0.92rem; margin-bottom: 3px; }
+    .overview-card p { font-size: 0.76rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="phone-app">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">BF</div>
+        <div class="brand-text">
+          <h1>BandFlow</h1>
+          <span>3-Move Band Circuit</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-pill" id="soundBtn" title="Rep audio cue">Sound: Off</button>
+        <span class="icon-pill active" id="doneCountPill">0/3 Done</span>
+      </div>
+    </header>
+
+    <!-- PLAYER VIEW -->
+    <div class="player-panel" id="playerPanel">
+      <div class="workout-pills" id="workoutPills">
+        <button class="ex-pill active" data-idx="0">
+          <span class="num">Move 1</span>
+          <span class="lbl">Sumo Squat</span>
+        </button>
+        <button class="ex-pill" data-idx="1">
+          <span class="num">Move 2</span>
+          <span class="lbl">Face Pull</span>
+        </button>
+        <button class="ex-pill" data-idx="2">
+          <span class="num">Move 3</span>
+          <span class="lbl">Pallof Press</span>
+        </button>
+      </div>
+
+      <section class="stage-card">
+        <div class="stage-top-row">
+          <span class="muscle-tag"><span class="muscle-dot"></span><span id="muscleTarget">Thighs & Glutes</span></span>
+          <div class="tension-wrap">
+            <span>Band Tension</span>
+            <div class="tension-track"><div class="tension-fill" id="tensionFill"></div></div>
+          </div>
+        </div>
+
+        <svg id="athleteStage" viewBox="0 0 380 270" aria-label="Animated exercise demonstration">
+          <defs>
+            <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e293b" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#050811" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="bandGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#fbbf24" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#fb7185" />
+            </linearGradient>
+            <radialGradient id="muscleGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#34d399" stop-opacity="0" />
+            </radialGradient>
+            <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g id="stageLayer"></g>
+        </svg>
+
+        <div class="tempo-strip">
+          <div class="phase-info">
+            <span class="phase-title" id="phaseTitle">Squat Deep • Knees Out</span>
+            <div class="phase-bar-bg"><div class="phase-bar-fill" id="phaseBarFill"></div></div>
+          </div>
+          <div class="rep-counter-box">
+            <div class="rep-big" id="repBig">1 / 15</div>
+            <div class="rep-sub" id="repSub">Target: 15 reps</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="transport-row">
+        <button class="btn btn-play" id="playBtn">Pause</button>
+        <button class="btn btn-secondary" id="speedBtn">1.0x</button>
+        <button class="btn btn-secondary" id="mirrorBtn" style="display:none;">Side: Left</button>
+        <button class="btn btn-secondary" id="nextBtn">Next →</button>
+      </div>
+
+      <div class="sets-card">
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;margin-bottom:5px;">TRACK SETS (TAP TO LOG)</div>
+          <div class="set-dots" id="setDots">
+            <button class="set-dot" data-set="0">S1</button>
+            <button class="set-dot" data-set="1">S2</button>
+            <button class="set-dot" data-set="2">S3</button>
+          </div>
+        </div>
+        <button class="rest-pill" id="restBtn">⏱ Rest 45s</button>
+      </div>
+
+      <section class="cue-card">
+        <div class="cue-head">
+          <h2 id="exHeading">1. Banded Sumo Squats</h2>
+        </div>
+        <p class="cue-text" id="exCueText"></p>
+        <div class="checklist" id="formChecklist"></div>
+        <div class="tip-banner" id="extraTip" style="display:none;"></div>
+      </section>
+    </div>
+
+    <!-- OVERVIEW VIEW -->
+    <div class="overview-panel" id="overviewPanel">
+      <div class="overview-card" data-jump="0">
+        <div>
+          <h3>1. Banded Sumo Squats</h3>
+          <p>Thighs &amp; Glutes • 15 reps • Wide stance, 45° toes out</p>
+        </div>
+        <span style="color:#38bdf8;font-weight:800;">Open →</span>
+      </div>
+      <div class="overview-card" data-jump="1">
+        <div>
+          <h3>2. Banded Face Pulls</h3>
+          <p>Upper Back &amp; Neck Posture • 12–15 reps • Elbows flared</p>
+        </div>
+        <span style="color:#38bdf8;font-weight:800;">Open →</span>
+      </div>
+      <div class="overview-card" data-jump="2">
+        <div>
+          <h3>3. Banded Pallof Press</h3>
+          <p>Stomach &amp; Love Handles • 10–12 reps/side • Anti-rotation</p>
+        </div>
+        <span style="color:#38bdf8;font-weight:800;">Open →</span>
+      </div>
+      <div class="tip-banner">
+        <strong>Circuit Flow Idea:</strong> Do Move 1 → Move 2 → Move 3 (both sides) with 30–45s rest between rounds for 3 total rounds.
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="player">🎬<span>Animate</span></button>
+      <button class="nav-btn" data-view="overview">📋<span>Circuit</span></button>
+      <button class="nav-btn" id="resetProgressBtn">🔄<span>Reset</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const EXERCISES = [
+      {
+        title: "1. Banded Sumo Squats",
+        target: "Thighs & Glutes",
+        totalReps: 15,
+        repLabel: "15 reps",
+        cue: "Stand wide on the band with your toes pointed out at roughly 45 degrees, hold the band at chest/shoulder height, and squat deep while pushing your knees out in line with your toes.",
+        checks: ["Wide stance on band", "Toes ~45° out", "Knees track over toes", "Band at chest height"],
+        tip: "",
+        phases: [
+          { end: 0.42, label: "Lower Deep • Push Knees Out" },
+          { end: 0.58, label: "Hold Bottom • Chest Tall" },
+          { end: 1.0, label: "Drive Through Heels • Squeeze Glutes" },
+        ],
+      },
+      {
+        title: "2. Banded Face Pulls",
+        target: "Upper Back & Neck Posture",
+        totalReps: 15,
+        repLabel: "12–15 reps",
+        cue: "Anchor the band at eye or chest height, pull the band toward your forehead/ears while flaring your elbows out wide, and squeeze your shoulder blades together.",
+        checks: ["Eye/chest anchor", "Elbows flare wide", "Pull to forehead/ears", "Squeeze shoulder blades"],
+        tip: "Tension Tip: If a 15–30 kg band feels too heavy, step closer to the anchor point to reduce tension.",
+        phases: [
+          { end: 0.44, label: "Pull Toward Forehead • Flare Elbows" },
+          { end: 0.62, label: "Squeeze Shoulder Blades (1s)" },
+          { end: 1.0, label: "Slow Control Back to Anchor" },
+        ],
+      },
+      {
+        title: "3. Banded Pallof Press",
+        target: "Stomach & Love Handles",
+        totalReps: 12,
+        repLabel: "10–12 reps / side",
+        cue: "Stand sideways to a waist- or chest-high anchor, hold the band at the center of your chest, and press your arms straight out—resisting the band's pull so your torso stays completely still.",
+        checks: ["Sideways to anchor", "Hands center of chest", "Press straight out", "Zero torso twist"],
+        tip: "Anti-Rotation Cue: Brace your abs like you're about to take a light punch; don't let the band pull your hands sideways.",
+        phases: [
+          { end: 0.4, label: "Brace Core • Press Straight Out" },
+          { end: 0.65, label: "Hold Extended • Resist Band Pull" },
+          { end: 1.0, label: "Return Slowly to Chest Center" },
+        ],
+      },
+    ];
+
+    const state = {
+      idx: 0,
+      playing: true,
+      speed: 1,
+      mirrorRight: false,
+      t: 0,
+      rep: 1,
+      lastCycle: 0,
+      soundOn: false,
+      sets: [[false, false, false], [false, false, false], [false, false, false]],
+      restSeconds: 0,
+      restTimerId: null,
+    };
+
+    const els = {
+      stageLayer: document.getElementById("stageLayer"),
+      exPills: document.querySelectorAll(".ex-pill"),
+      muscleTarget: document.getElementById("muscleTarget"),
+      tensionFill: document.getElementById("tensionFill"),
+      phaseTitle: document.getElementById("phaseTitle"),
+      phaseBarFill: document.getElementById("phaseBarFill"),
+      repBig: document.getElementById("repBig"),
+      repSub: document.getElementById("repSub"),
+      playBtn: document.getElementById("playBtn"),
+      speedBtn: document.getElementById("speedBtn"),
+      mirrorBtn: document.getElementById("mirrorBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      setDots: document.querySelectorAll(".set-dot"),
+      restBtn: document.getElementById("restBtn"),
+      exHeading: document.getElementById("exHeading"),
+      exCueText: document.getElementById("exCueText"),
+      formChecklist: document.getElementById("formChecklist"),
+      extraTip: document.getElementById("extraTip"),
+      doneCountPill: document.getElementById("doneCountPill"),
+      soundBtn: document.getElementById("soundBtn"),
+      playerPanel: document.getElementById("playerPanel"),
+      overviewPanel: document.getElementById("overviewPanel"),
+      navBtns: document.querySelectorAll(".nav-btn[data-view]"),
+      overviewCards: document.querySelectorAll(".overview-card"),
+      resetProgressBtn: document.getElementById("resetProgressBtn"),
+    };
+
+    function playChime(freq = 560) {
+      if (!state.soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (_) {}
+    }
+
+    function lerp(a, b, p) { return a + (b - a) * p; }
+
+    function selectExercise(idx) {
+      state.idx = idx;
+      state.t = 0;
+      state.rep = 1;
+      state.lastCycle = 0;
+      const ex = EXERCISES[idx];
+
+      els.exPills.forEach((p, i) => p.classList.toggle("active", i === idx));
+      els.muscleTarget.textContent = ex.target;
+      els.repSub.textContent = `Target: ${ex.repLabel}`;
+      els.exHeading.textContent = ex.title;
+      els.exCueText.textContent = ex.cue;
+      els.formChecklist.innerHTML = ex.checks.map((c) => `<span class="check-chip">✓ ${c}</span>`).join("");
+
+      if (ex.tip) {
+        els.extraTip.style.display = "block";
+        els.extraTip.textContent = ex.tip;
+      } else {
+        els.extraTip.style.display = "none";
+      }
+
+      els.mirrorBtn.style.display = idx === 2 ? "inline-block" : "none";
+      updateSetsUI();
+    }
+
+    function updateSetsUI() {
+      const currentSets = state.sets[state.idx];
+      els.setDots.forEach((dot, i) => dot.classList.toggle("done", currentSets[i]));
+      let doneMoves = 0;
+      state.sets.forEach((arr, i) => {
+        const moveDone = arr.every(Boolean);
+        if (moveDone) doneMoves++;
+        els.exPills[i].classList.toggle("done", moveDone);
+      });
+      els.doneCountPill.textContent = `${doneMoves}/3 Done`;
+    }
+
+    function drawLimb(x1, y1, x2, y2, w, color) {
+      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+    }
+
+    function renderSumoSquat(p) {
+      // Wide stance front-3/4 athlete standing on band & squatting deep
+      const cx = 190;
+      const footOffset = 66;
+      const footY = 232;
+      const hipY = lerp(136, 184, p);
+      const shoulderY = lerp(74, 120, p);
+      const headY = shoulderY - 22;
+      const kneeXOut = lerp(34, 62, p);
+      const kneeY = lerp(182, 186, p);
+      const handY = shoulderY + 18;
+      const glowOpacity = (0.15 + p * 0.75).toFixed(2);
+
+      els.stageLayer.innerHTML = `
+        <!-- Gym floor & 45 deg stance guides -->
+        <ellipse cx="${cx}" cy="238" rx="135" ry="16" fill="url(#floorGrad)"/>
+        <path d="M ${cx - footOffset - 12} 240 L ${cx - footOffset + 10} 230 M ${cx + footOffset + 12} 240 L ${cx + footOffset - 10} 230" stroke="#475569" stroke-width="2" stroke-dasharray="3 3"/>
+        <text x="${cx}" y="258" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">45° TOES OUT • WIDE STANCE</text>
+
+        <!-- Glowing target muscles (Quads & Glutes) -->
+        <ellipse cx="${cx - 32}" cy="${lerp(160, 184, p)}" rx="22" ry="18" fill="url(#muscleGlow)" opacity="${glowOpacity}"/>
+        <ellipse cx="${cx + 32}" cy="${lerp(160, 184, p)}" rx="22" ry="18" fill="url(#muscleGlow)" opacity="${glowOpacity}"/>
+
+        <!-- Resistance band anchored under both feet -->
+        <path d="M ${cx - footOffset} ${footY} L ${cx + footOffset} ${footY}" stroke="url(#bandGrad)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M ${cx - footOffset} ${footY} L ${cx - 24} ${handY} L ${cx + 24} ${handY} L ${cx + footOffset} ${footY}"
+              stroke="url(#bandGrad)" stroke-width="${(3.8 + p * 1.4).toFixed(1)}" fill="none" stroke-linejoin="round" filter="url(#softGlow)"/>
+
+        <!-- Sneakers (angled 45 deg out) -->
+        <ellipse cx="${cx - footOffset - 6}" cy="${footY + 2}" rx="15" ry="6" transform="rotate(-12 ${cx - footOffset} ${footY})" fill="#e2e8f0"/>
+        <ellipse cx="${cx + footOffset + 6}" cy="${footY + 2}" rx="15" ry="6" transform="rotate(12 ${cx + footOffset} ${footY})" fill="#e2e8f0"/>
+
+        <!-- Calves & Thighs -->
+        ${drawLimb(cx - kneeXOut, kneeY, cx - footOffset, footY - 3, 15, "#1d4ed8")}
+        ${drawLimb(cx + kneeXOut, kneeY, cx + footOffset, footY - 3, 15, "#1d4ed8")}
+        ${drawLimb(cx - 14, hipY, cx - kneeXOut, kneeY, 19, "#2563eb")}
+        ${drawLimb(cx + 14, hipY, cx + kneeXOut, kneeY, 19, "#2563eb")}
+
+        <!-- Knee tracking arrows when descending -->
+        ${p > 0.2 ? `
+          <path d="M ${cx - kneeXOut - 10} ${kneeY - 6} L ${cx - kneeXOut - 26} ${kneeY - 6}" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M ${cx + kneeXOut + 10} ${kneeY - 6} L ${cx + kneeXOut + 26} ${kneeY - 6}" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+        ` : ""}
+
+        <!-- Athletic Torso -->
+        <path d="M ${cx - 21} ${shoulderY} L ${cx + 21} ${shoulderY} L ${cx + 16} ${hipY + 6} L ${cx - 16} ${hipY + 6} Z" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+        <!-- Arms holding band at chest/shoulders -->
+        ${drawLimb(cx - 21, shoulderY + 5, cx - 32, shoulderY + 30, 11, "#93c5fd")}
+        ${drawLimb(cx + 21, shoulderY + 5, cx + 32, shoulderY + 30, 11, "#93c5fd")}
+        ${drawLimb(cx - 32, shoulderY + 30, cx - 22, handY, 10, "#bfdbfe")}
+        ${drawLimb(cx + 32, shoulderY + 30, cx + 22, handY, 10, "#bfdbfe")}
+        <circle cx="${cx - 22}" cy="${handY}" r="5.5" fill="#fde68a"/>
+        <circle cx="${cx + 22}" cy="${handY}" r="5.5" fill="#fde68a"/>
+
+        <!-- Head -->
+        <circle cx="${cx}" cy="${headY}" r="16" fill="#e2e8f0"/>
+        <path d="M ${cx - 14} ${headY - 5} Q ${cx} ${headY - 22} ${cx + 14} ${headY - 5}" fill="#0f172a"/>
+      `;
+    }
+
+    function renderFacePull(p) {
+      // Anchor on left at eye/chest height (x=48, y=82), athlete at x=265 pulling to forehead/ears & flaring elbows
+      const anchorX = 48;
+      const anchorY = 84;
+      const bodyX = 266;
+      const handX = lerp(142, 240, p);
+      const handY = lerp(96, 72, p);
+      const elbowX = lerp(196, 290, p);
+      const elbowY = lerp(108, 76, p);
+      const glowOp = (0.12 + p * 0.8).toFixed(2);
+
+      els.stageLayer.innerHTML = `
+        <ellipse cx="200" cy="238" rx="145" ry="15" fill="url(#floorGrad)"/>
+        <!-- Door / Rack Anchor -->
+        <rect x="${anchorX - 8}" y="30" width="12" height="206" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <circle cx="${anchorX}" cy="${anchorY}" r="7" fill="#34d399" filter="url(#softGlow)"/>
+        <text x="${anchorX + 12}" y="44" fill="#94a3b8" font-size="10" font-weight="700">EYE/CHEST ANCHOR</text>
+
+        <!-- Glowing Upper Back / Rear Delt Zone -->
+        <ellipse cx="${bodyX + 6}" cy="92" rx="22" ry="18" fill="url(#muscleGlow)" opacity="${glowOp}"/>
+
+        <!-- Band V-Split -->
+        <line x1="${anchorX}" y1="${anchorY}" x2="${handX - 18}" y2="${handY}" stroke="url(#bandGrad)" stroke-width="${(3.8 + p * 1.5).toFixed(1)}" stroke-linecap="round" filter="url(#softGlow)"/>
+        <path d="M ${handX - 18} ${handY} L ${handX} ${handY - 6} M ${handX - 18} ${handY} L ${handX} ${handY + 6}" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- Split Stance Legs -->
+        ${drawLimb(bodyX - 4, 142, bodyX - 24, 188, 16, "#2563eb")}
+        ${drawLimb(bodyX - 24, 188, bodyX - 30, 232, 13, "#1d4ed8")}
+        ${drawLimb(bodyX + 6, 142, bodyX + 20, 188, 16, "#2563eb")}
+        ${drawLimb(bodyX + 20, 188, bodyX + 24, 232, 13, "#1d4ed8")}
+        <ellipse cx="${bodyX - 34}" cy="234" rx="14" ry="5.5" fill="#e2e8f0"/>
+        <ellipse cx="${bodyX + 20}" cy="234" rx="14" ry="5.5" fill="#e2e8f0"/>
+
+        <!-- Slight athletic lean-back torso -->
+        <path d="M ${bodyX - 12} 84 L ${bodyX + 16} 84 L ${bodyX + 12} 145 L ${bodyX - 10} 145 Z" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+
+        <!-- Flaring Elbow & Forearm pulling to forehead/ears -->
+        ${drawLimb(bodyX - 2, 90, elbowX, elbowY, 12, "#93c5fd")}
+        ${drawLimb(elbowX, elbowY, handX, handY, 10.5, "#bfdbfe")}
+        <circle cx="${handX}" cy="${handY}" r="6" fill="#fde68a"/>
+
+        <!-- Head -->
+        <circle cx="${bodyX}" cy="64" r="15.5" fill="#e2e8f0"/>
+        <path d="M ${bodyX - 13} 58 Q ${bodyX + 2} 44 ${bodyX + 14} 60" fill="#0f172a"/>
+
+        <!-- Cue tag on peak squeeze -->
+        ${p > 0.65 ? `<text x="${bodyX}" y="36" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="800">SQUEEZE SHOULDER BLADES!</text>` : ""}
+      `;
+    }
+
+    function renderPallofPress(p) {
+      // Sideways to waist/chest anchor; zero torso rotation while arms press straight forward
+      const fromLeft = !state.mirrorRight;
+      const anchorX = fromLeft ? 48 : 332;
+      const anchorY = 114;
+      const cx = 190;
+      const handScale = lerp(1, 1.32, p);
+      const handY = lerp(112, 122, p);
+      const glowOp = (0.18 + p * 0.72).toFixed(2);
+
+      els.stageLayer.innerHTML = `
+        <ellipse cx="${cx}" cy="238" rx="135" ry="15" fill="url(#floorGrad)"/>
+        <!-- Side Anchor -->
+        <rect x="${anchorX - 6}" y="36" width="12" height="200" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <circle cx="${anchorX}" cy="${anchorY}" r="7" fill="#34d399" filter="url(#softGlow)"/>
+        <text x="${anchorX}" y="26" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">${fromLeft ? "LEFT" : "RIGHT"} ANCHOR</text>
+
+        <!-- Glowing Obliques & Core (Stomach & Love Handles) -->
+        <ellipse cx="${cx}" cy="128" rx="26" ry="20" fill="url(#muscleGlow)" opacity="${glowOp}"/>
+
+        <!-- Anti-rotation stability vertical lock guides -->
+        <line x1="${cx}" y1="45" x2="${cx}" y2="230" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.45"/>
+
+        <!-- Band pulling sideways to center hands -->
+        <line x1="${anchorX}" y1="${anchorY}" x2="${cx}" y2="${handY}" stroke="url(#bandGrad)" stroke-width="${(3.8 + p * 1.6).toFixed(1)}" stroke-linecap="round" filter="url(#softGlow)"/>
+
+        <!-- Athletic half-squat stance -->
+        ${drawLimb(cx - 14, 144, cx - 22, 188, 17, "#2563eb")}
+        ${drawLimb(cx - 22, 188, cx - 24, 232, 14, "#1d4ed8")}
+        ${drawLimb(cx + 14, 144, cx + 22, 188, 17, "#2563eb")}
+        ${drawLimb(cx + 22, 188, cx + 24, 232, 14, "#1d4ed8")}
+        <ellipse cx="${cx - 24}" cy="234" rx="14" ry="5.5" fill="#e2e8f0"/>
+        <ellipse cx="${cx + 24}" cy="234" rx="14" ry="5.5" fill="#e2e8f0"/>
+
+        <!-- Completely Still Square Torso -->
+        <path d="M ${cx - 22} 84 L ${cx + 22} 84 L ${cx + 17} 146 L ${cx - 17} 146 Z" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+
+        <!-- Arms pressing straight out toward viewer -->
+        ${drawLimb(cx - 20, 90, cx - 10, handY, 11, "#93c5fd")}
+        ${drawLimb(cx + 20, 90, cx + 10, handY, 11, "#93c5fd")}
+        <circle cx="${cx}" cy="${handY}" r="${(7 * handScale).toFixed(1)}" fill="#fde68a" stroke="#38bdf8" stroke-width="2"/>
+
+        <!-- Head -->
+        <circle cx="${cx}" cy="64" r="15.5" fill="#e2e8f0"/>
+        <path d="M ${cx - 14} 59 Q ${cx} 44 ${cx + 14} 59" fill="#0f172a"/>
+
+        <text x="${cx}" y="258" text-anchor="middle" fill="${p > 0.45 ? "#34d399" : "#94a3b8"}" font-size="10" font-weight="800">
+          ${p > 0.45 ? "TORSO LOCKED STILL — RESIST SIDE PULL!" : "START AT CENTER OF CHEST"}
+        </text>
+      `;
+    }
+
+    let lastTime = performance.now();
+    function animate(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      if (state.playing) {
+        state.t += dt * state.speed * 0.4;
+      }
+
+      const cycle = Math.floor(state.t);
+      const ex = EXERCISES[state.idx];
+      if (cycle > state.lastCycle) {
+        state.lastCycle = cycle;
+        state.rep = (state.rep % ex.totalReps) + 1;
+        playChime(state.rep === ex.totalReps ? 740 : 520);
+      }
+
+      const frac = state.t - cycle;
+      const p = 0.5 - 0.5 * Math.cos(frac * Math.PI * 2);
+
+      const phase = ex.phases.find((ph) => frac <= ph.end) || ex.phases[ex.phases.length - 1];
+      els.phaseTitle.textContent = phase.label;
+      els.phaseBarFill.style.width = `${Math.round(frac * 100)}%`;
+      els.tensionFill.style.width = `${Math.round(18 + p * 82)}%`;
+      els.repBig.textContent = `${state.rep} / ${ex.totalReps}`;
+
+      if (state.idx === 0) renderSumoSquat(p);
+      else if (state.idx === 1) renderFacePull(p);
+      else renderPallofPress(p);
+
+      requestAnimationFrame(animate);
+    }
+
+    // Event bindings
+    els.exPills.forEach((btn) => btn.addEventListener("click", () => selectExercise(Number(btn.dataset.idx))));
+
+    els.playBtn.addEventListener("click", () => {
+      state.playing = !state.playing;
+      els.playBtn.textContent = state.playing ? "Pause" : "Play";
+    });
+
+    els.speedBtn.addEventListener("click", () => {
+      const speeds = [0.75, 1, 1.25];
+      state.speed = speeds[(speeds.indexOf(state.speed) + 1) % speeds.length];
+      els.speedBtn.textContent = `${state.speed.toFixed(2).replace(/\.00$/, ".0")}x`;
+    });
+
+    els.mirrorBtn.addEventListener("click", () => {
+      state.mirrorRight = !state.mirrorRight;
+      els.mirrorBtn.textContent = `Side: ${state.mirrorRight ? "Right" : "Left"}`;
+    });
+
+    els.nextBtn.addEventListener("click", () => {
+      selectExercise((state.idx + 1) % EXERCISES.length);
+    });
+
+    els.setDots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const sIdx = Number(dot.dataset.set);
+        state.sets[state.idx][sIdx] = !state.sets[state.idx][sIdx];
+        updateSetsUI();
+        playChime(660);
+      });
+    });
+
+    els.restBtn.addEventListener("click", () => {
+      if (state.restTimerId) {
+        clearInterval(state.restTimerId);
+        state.restTimerId = null;
+        els.restBtn.textContent = "⏱ Rest 45s";
+        return;
+      }
+      state.restSeconds = 45;
+      els.restBtn.textContent = `⏱ ${state.restSeconds}s (Tap Stop)`;
+      state.restTimerId = setInterval(() => {
+        state.restSeconds--;
+        if (state.restSeconds <= 0) {
+          clearInterval(state.restTimerId);
+          state.restTimerId = null;
+          els.restBtn.textContent = "⏱ Rest Done!";
+          playChime(880);
+        } else {
+          els.restBtn.textContent = `⏱ ${state.restSeconds}s (Tap Stop)`;
+        }
+      }, 1000);
+    });
+
+    els.soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      els.soundBtn.textContent = `Sound: ${state.soundOn ? "On" : "Off"}`;
+      els.soundBtn.classList.toggle("active", state.soundOn);
+      if (state.soundOn) playChime(600);
+    });
+
+    els.navBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        els.navBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const isOverview = btn.dataset.view === "overview";
+        els.playerPanel.classList.toggle("hidden", isOverview);
+        els.overviewPanel.classList.toggle("active", isOverview);
+      });
+    });
+
+    els.overviewCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        selectExercise(Number(card.dataset.jump));
+        els.navBtns[0].click();
+      });
+    });
+
+    els.resetProgressBtn.addEventListener("click", () => {
+      state.sets = [[false, false, false], [false, false, false], [false, false, false]];
+      updateSetsUI();
+    });
+
+    selectExercise(0);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
